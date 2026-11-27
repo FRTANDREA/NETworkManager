@@ -1565,11 +1565,44 @@ public class NetworkInterfaceViewModel : ProfileHostViewModelBase
         // current configuration)
         SetConfigurationFromProfile(profile);
 
-        await ApplyConfigurationAsync(networkInterface, NetworkInterfaceConfig.Create(networkInterface.Name,
+        var config = NetworkInterfaceConfig.Create(networkInterface.Name,
             profile.NetworkInterface_EnableStaticIPAddress, profile.NetworkInterface_IPAddress,
             profile.NetworkInterface_Subnetmask, profile.NetworkInterface_Gateway,
             profile.NetworkInterface_EnableStaticDNS, profile.NetworkInterface_PrimaryDNSServer,
-            profile.NetworkInterface_SecondaryDNSServer));
+            profile.NetworkInterface_SecondaryDNSServer);
+
+        // Prepare and validate all additional addresses before changing the network interface.
+        var additionalConfigs = new List<NetworkInterfaceConfig>();
+        foreach (var ipAddress in profile.NetworkInterface_AdditionalIPAddresses ?? [])
+        {
+            additionalConfigs.Add(new NetworkInterfaceConfig
+            {
+                Name = networkInterface.Name,
+                EnableStaticIPAddress = true,
+                // Windows needs DHCP/static IP coexistence when a secondary static address is added to a DHCP interface.
+                EnableDhcpStaticIpCoexistence = !profile.NetworkInterface_EnableStaticIPAddress &&
+                                                additionalConfigs.Count == 0,
+                IPAddress = ipAddress.IPAddress?.Trim(),
+                Subnetmask = NetworkInterfaceConfig.ConvertSubnetmaskOrCidr(ipAddress.Subnetmask)
+            });
+        }
+
+        if (!ValidateConfiguration(config))
+            return;
+
+        foreach (var additionalConfig in additionalConfigs)
+        {
+            if (!ValidateConfiguration(additionalConfig))
+                return;
+        }
+
+        await RunConfigurationAsync(async () =>
+        {
+            await NetworkInterface.ConfigureNetworkInterfaceAsync(config);
+
+            foreach (var additionalConfig in additionalConfigs)
+                await NetworkInterface.AddIPAddressToNetworkInterfaceAsync(additionalConfig);
+        }, Strings.NetworkInterfaceConfigurationAppliedSuccessfully, networkInterface);
     }
 
     /// <summary>
