@@ -92,6 +92,8 @@ public class ProfileViewModel : ViewModelBase
         NetworkInterface_EnableDynamicIPAddress = !profileInfo.NetworkInterface_EnableStaticIPAddress;
         NetworkInterface_EnableStaticIPAddress = profileInfo.NetworkInterface_EnableStaticIPAddress;
         NetworkInterface_IPAddress = profileInfo.NetworkInterface_IPAddress;
+        NetworkInterface_AdditionalIPAddresses = new ObservableCollection<ProfileNetworkInterfaceIPAddress>(
+            profileInfo.NetworkInterface_AdditionalIPAddresses ?? []);
         NetworkInterface_Gateway = profileInfo.NetworkInterface_Gateway;
         NetworkInterface_Subnetmask = profileInfo.NetworkInterface_Subnetmask;
         // DNS servers can only be obtained automatically with DHCP (older or imported profiles may contain both)
@@ -744,6 +746,20 @@ public class ProfileViewModel : ViewModelBase
             field = value;
             OnPropertyChanged();
         }
+    }
+
+    public ObservableCollection<ProfileNetworkInterfaceIPAddress> NetworkInterface_AdditionalIPAddresses { get; }
+
+    public ICommand AddNetworkInterfaceAdditionalIPAddressCommand =>
+        new RelayCommand(_ => NetworkInterface_AdditionalIPAddresses.Add(new ProfileNetworkInterfaceIPAddress()));
+
+    public ICommand RemoveNetworkInterfaceAdditionalIPAddressCommand =>
+        new RelayCommand(RemoveNetworkInterfaceAdditionalIPAddress);
+
+    private void RemoveNetworkInterfaceAdditionalIPAddress(object parameter)
+    {
+        if (parameter is ProfileNetworkInterfaceIPAddress ipAddress)
+            NetworkInterface_AdditionalIPAddresses.Remove(ipAddress);
     }
 
     public string NetworkInterface_Subnetmask
