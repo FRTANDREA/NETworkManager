@@ -1,4 +1,4 @@
-﻿//using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using DnsClient;
 using NETworkManager.Controls;
 using NETworkManager.Models;
@@ -52,6 +52,12 @@ public class ProfileInfo
         NetworkInterface_EnableStaticIPAddress = profile.NetworkInterface_EnableStaticIPAddress;
         NetworkInterface_IPAddress = profile.NetworkInterface_IPAddress;
         NetworkInterface_Subnetmask = profile.NetworkInterface_Subnetmask;
+        NetworkInterface_AdditionalIPAddresses = profile.NetworkInterface_AdditionalIPAddresses?.ConvertAll(ipAddress =>
+            new ProfileNetworkInterfaceIPAddress
+            {
+                IPAddress = ipAddress.IPAddress,
+                Subnetmask = ipAddress.Subnetmask
+            }) ?? [];
         NetworkInterface_Gateway = profile.NetworkInterface_Gateway;
         NetworkInterface_EnableStaticDNS = profile.NetworkInterface_EnableStaticDNS;
         NetworkInterface_PrimaryDNSServer = profile.NetworkInterface_PrimaryDNSServer;
@@ -340,6 +346,7 @@ public class ProfileInfo
     public bool NetworkInterface_EnableStaticIPAddress { get; set; }
     public string NetworkInterface_IPAddress { get; set; }
     public string NetworkInterface_Subnetmask { get; set; }
+    public List<ProfileNetworkInterfaceIPAddress> NetworkInterface_AdditionalIPAddresses { get; set; } = [];
     public string NetworkInterface_Gateway { get; set; }
     public bool NetworkInterface_EnableStaticDNS { get; set; }
     public string NetworkInterface_PrimaryDNSServer { get; set; }
