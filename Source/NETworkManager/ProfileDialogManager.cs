@@ -12,6 +12,7 @@ using NETworkManager.ViewModels;
 using NETworkManager.Views;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Security;
 using System.Threading.Tasks;
 using System.Windows;
@@ -50,6 +51,12 @@ public static class ProfileDialogManager
                 : null,
             NetworkInterface_EnableStaticIPAddress = instance.NetworkInterface_EnableStaticIPAddress,
             NetworkInterface_IPAddress = instance.NetworkInterface_IPAddress?.Trim(),
+            NetworkInterface_AdditionalIPAddresses = instance.NetworkInterface_AdditionalIPAddresses
+                .Select(ipAddress => new ProfileNetworkInterfaceIPAddress
+                {
+                    IPAddress = ipAddress.IPAddress?.Trim(),
+                    Subnetmask = ipAddress.Subnetmask?.Trim()
+                }).ToList(),
             NetworkInterface_Gateway = instance.NetworkInterface_Gateway?.Trim(),
             NetworkInterface_Subnetmask = instance.NetworkInterface_Subnetmask?.Trim(),
             NetworkInterface_EnableStaticDNS = instance.NetworkInterface_EnableStaticDNS,
