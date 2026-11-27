@@ -1615,7 +1615,7 @@
                                                     <ColumnDefinition Width="1*" />
                                                     <ColumnDefinition Width="34" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBox Grid.Column="0"
+                                                <TextBox Grid.Column="0" Style="{StaticResource DefaultTextBox}"
                                                          mah:TextBoxHelper.Watermark="{x:Static localization:StaticStrings.ExampleIPv4Address}"
                                                          FontFamily="{StaticResource Fonts.Family.Mono}">
                                                     <TextBox.Text>
@@ -1628,7 +1628,7 @@
                                                         </Binding>
                                                     </TextBox.Text>
                                                 </TextBox>
-                                                <TextBox Grid.Column="2"
+                                                <TextBox Grid.Column="2" Style="{StaticResource DefaultTextBox}"
                                                          mah:TextBoxHelper.Watermark="{x:Static localization:StaticStrings.ExampleIPv4SubnetmaskIPv4CIDR}"
                                                          FontFamily="{StaticResource Fonts.Family.Mono}">
                                                     <TextBox.Text>
